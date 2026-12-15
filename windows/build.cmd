@@ -23,7 +23,7 @@ java -ea -cp "%stage%\tests;%program%\classes;%jar%" app.owlcms.monitors.LinuxRe
 jlink --add-modules java.se,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.localedata,jdk.zipfs,jdk.management,jdk.management.agent,jdk.naming.dns,jdk.httpserver,jdk.security.auth,jdk.security.jgss,jdk.attach,jdk.compiler,jdk.jfr,jdk.jdi,jdk.net,jdk.xml.dom,jdk.accessibility,jdk.crypto.mscapi,jdk.naming.rmi,jdk.sctp,jdk.unsupported.desktop --strip-debug --no-header-files --no-man-pages --compress=zip-6 --output "%program%\runtime" || exit /b 1
 copy /y "windows\Instalar.cmd" "%package%\" >nul || exit /b 1
 copy /y "windows\LEEME.txt" "%package%\" >nul || exit /b 1
-for %%F in (Servidor.cmd Ensayo.cmd Competicion.cmd Botoneras.cmd LEEME.txt Locutor.url Atleta.url Locutor-ensayo.url Atleta-ensayo.url) do copy /y "windows\%%F" "%program%\" >nul || exit /b 1
+for %%F in (Servidor.cmd Ensayo.cmd Competicion.cmd Botoneras.cmd LEEME.txt Locutor.url Atleta.url Locutor-ensayo.url Locutor-botoneras-ensayo.url Atleta-ensayo.url) do copy /y "windows\%%F" "%program%\" >nul || exit /b 1
 copy /y "LICENSE.txt" "%program%\" >nul || exit /b 1
 copy /y "playwright\fixtures\jury-scenarios.json" "%program%\ejemplo.json" >nul || exit /b 1
 copy /y "owlcms\src\main\resources\META-INF\resources\icons\owlcms.ico" "%program%\" >nul || exit /b 1

@@ -89,10 +89,19 @@ public final class LinuxRefereeKeypad {
 	private static Process wslReader(String event) throws IOException {
 		String distro = System.getenv().getOrDefault("EDU3D_WSL", "Ubuntu");
 		String wsl = Path.of(System.getenv("SystemRoot"), "System32", "wsl.exe").toString();
+		// Confirm that the selected character device actually opened before reporting READY.
+		// Keep the same descriptor for cat, so a reconnect cannot change the device between the checks.
 		Process process = new ProcessBuilder(wsl, "--distribution", distro, "--exec",
-		        "/bin/cat", "/dev/input/event" + event).redirectError(ProcessBuilder.Redirect.INHERIT).start();
+		        "/bin/sh", "-c", "test -c \"$1\" && exec 3<\"$1\" && printf R && exec /bin/cat <&3",
+		        "referee", "/dev/input/event" + event).redirectError(ProcessBuilder.Redirect.INHERIT).start();
 		Runtime.getRuntime().addShutdownHook(new Thread(process::destroy));
 		return process;
+	}
+
+	static void checkWslReader(InputStream input, String event) throws IOException {
+		if (input.read() != 'R') {
+			throw new IOException("WSL /dev/input/event" + event);
+		}
 	}
 
 	public static void main(String[] args) throws Exception {
@@ -122,10 +131,15 @@ public final class LinuxRefereeKeypad {
 				        Thread.ofPlatform().daemon().factory()));
 				for (int position : positions) {
 					readers.submit(() -> {
-						Process process = windows ? wslReader(args[positions.indexOf(position)]) : null;
+						String event = windows ? args[positions.indexOf(position)] : null;
+						Process process = windows ? wslReader(event) : null;
 						try (InputStream input = windows ? process.getInputStream()
 						        : Files.newInputStream(Path.of("/dev/referee" + position))) {
-							System.out.println("READY " + destination + " /dev/referee" + position);
+							if (windows) {
+								checkWslReader(input, event);
+							}
+							String source = windows ? "/dev/input/event" + event : "/dev/referee" + position;
+							System.out.println("READY " + destination + " " + source);
 							read(input, position, vote -> {
 								try {
 									client.publish(destination, vote.getBytes(StandardCharsets.UTF_8), 0, false);

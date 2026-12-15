@@ -2,6 +2,7 @@ package app.owlcms.monitors;
 
 import java.io.ByteArrayInputStream;
 import java.io.EOFException;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -12,6 +13,17 @@ public final class LinuxRefereeKeypadTest {
 	public static void main(String[] args) throws Exception {
 		assert LinuxRefereeKeypad.wslPositions(new String[] { "0" }).equals(List.of(0));
 		assert LinuxRefereeKeypad.wslPositions(new String[] { "1", "3", "7" }).equals(List.of(1, 2, 3));
+		for (byte[] bytes : List.of(new byte[0], new byte[] { '!' })) {
+			try {
+				LinuxRefereeKeypad.checkWslReader(new ByteArrayInputStream(bytes), "7");
+				throw new AssertionError("WSL failed to open the input device");
+			} catch (IOException expected) {
+				assert expected.getMessage().contains("/dev/input/event7");
+			}
+		}
+		var ready = new ByteArrayInputStream(new byte[] { 'R', 13, 10 });
+		LinuxRefereeKeypad.checkWslReader(ready, "1");
+		assert ready.read() == 13 && ready.read() == 10;
 		for (String[] invalid : List.of(new String[0], new String[] { "1", "2" },
 		        new String[] { "1", "1", "2" }, new String[] { "../other" }, new String[] { "01" })) {
 			try {
