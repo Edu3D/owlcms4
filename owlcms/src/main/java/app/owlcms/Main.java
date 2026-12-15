@@ -202,13 +202,19 @@ public class Main {
     private static volatile boolean mqttPortInUse;
 
     public static EmbeddedJetty doRun() {
-        startMdns();
+        boolean localOnly = StartupUtils.getBooleanParam("localOnly");
+        if (!localOnly) {
+            startMdns();
+        }
         EmbeddedJetty embeddedJetty = new EmbeddedJetty(null, "owlcms")
                 .setStartLogger(logger)
                 // initStartup runs both phases, so that OWLCMS_LOADJSON can replace the competition in a single pass
                 .setInitConfig(Main::initStartup)
                 .setInitData(() -> {
                 });
+        if (localOnly) {
+            embeddedJetty.listenOn("127.0.0.1");
+        }
         Thread server = new Thread(() -> {
             try {
                 embeddedJetty.run(serverPort, "/");
@@ -455,6 +461,9 @@ public class Main {
         mqttConfig.setProperty(IConfig.ALLOW_ANONYMOUS_PROPERTY_NAME, Boolean.TRUE.toString());
         mqttConfig.setProperty(IConfig.AUTHENTICATOR_CLASS_NAME, "app.owlcms.init.MoquetteAuthenticator");
         mqttConfig.setProperty(IConfig.AUTHORIZATOR_CLASS_NAME, "app.owlcms.init.MoquetteAuthorizatorPolicy");
+        if (StartupUtils.getBooleanParam("localOnly")) {
+            mqttConfig.setProperty(IConfig.HOST_PROPERTY_NAME, "127.0.0.1");
+        }
         mqttConfig.setProperty(IConfig.PORT_PROPERTY_NAME, Config.getCurrent().getParamMqttPort());
         mqttConfig.setProperty(IConfig.BUFFER_FLUSH_MS_PROPERTY_NAME, Integer.toString(0));
         mqttConfig.setProperty(IConfig.PERSISTENCE_ENABLED_PROPERTY_NAME, Boolean.FALSE.toString());

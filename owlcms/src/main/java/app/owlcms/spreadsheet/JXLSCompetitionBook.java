@@ -33,8 +33,6 @@ import app.owlcms.data.category.UnfinishedCategories;
 import app.owlcms.data.competition.Competition;
 import app.owlcms.i18n.Translator;
 import app.owlcms.init.OwlcmsSession;
-import net.sf.jxls.transformer.XLSTransformer;
-
 /**
  * Result sheet, with team rankings
  *
@@ -109,21 +107,6 @@ public class JXLSCompetitionBook extends JXLSWorkbookStreamSource {
 	@Override
 	protected Object createRecordsBean() {
 		return this.includeRecords ? super.createRecordsBean() : null;
-	}
-
-	@Override
-	protected void configureTransformer(XLSTransformer transformer) {
-		super.configureTransformer(transformer);
-		transformer.markAsFixedSizeCollection("clubs");
-		transformer.markAsFixedSizeCollection("mTeam");
-		transformer.markAsFixedSizeCollection("wTeam");
-		transformer.markAsFixedSizeCollection("mwTeam");
-		transformer.markAsFixedSizeCollection("mCombined");
-		transformer.markAsFixedSizeCollection("wCombined");
-		transformer.markAsFixedSizeCollection("mwCombined");
-		transformer.markAsFixedSizeCollection("mCustom");
-		transformer.markAsFixedSizeCollection("wCustom");
-		transformer.markAsFixedSizeCollection("mwCustom");
 	}
 
 	/*

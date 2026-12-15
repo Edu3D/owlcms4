@@ -36,7 +36,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import org.slf4j.LoggerFactory;
 
-import com.microsoft.schemas.office.excel.STTrueFalseBlank;
+import org.openxmlformats.schemas.officeDocument.x2006.sharedTypes.STTrueFalseBlank;
 
 import app.owlcms.data.athlete.Athlete;
 import app.owlcms.data.category.Category;

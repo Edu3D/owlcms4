@@ -28,10 +28,10 @@ import app.owlcms.data.jpa.JPAService;
 import app.owlcms.spreadsheet.RAthlete;
 import app.owlcms.spreadsheet.RCompetition;
 import ch.qos.logback.classic.Logger;
-import net.sf.jxls.reader.ReaderBuilder;
-import net.sf.jxls.reader.ReaderConfig;
-import net.sf.jxls.reader.XLSDataReadException;
-import net.sf.jxls.reader.XLSReader;
+import org.jxls.reader.ReaderBuilder;
+import org.jxls.reader.ReaderConfig;
+import org.jxls.reader.XLSDataReadException;
+import org.jxls.reader.XLSReader;
 
 public class RegistrationReaderTest {
 

@@ -1,6 +1,9 @@
 **
 !Dockerfile
+!owlcms/src/main/java/app/owlcms/nui/lifting/AnnouncerContent.java
 !owlcms-docker/
+!owlcms-docker/keypad/
+!owlcms-docker/keypad/*.java
 !owlcms-docker/target/
 !owlcms-docker/target/docker-context/
 !owlcms-docker/target/docker-context/**

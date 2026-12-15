@@ -24,7 +24,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFVMLDrawing;
 import org.slf4j.LoggerFactory;
 
-import com.microsoft.schemas.office.excel.STTrueFalseBlank;
+import org.openxmlformats.schemas.officeDocument.x2006.sharedTypes.STTrueFalseBlank;
 
 import app.owlcms.data.athlete.Athlete;
 import app.owlcms.i18n.Translator;
@@ -43,7 +43,7 @@ public class JXLSRegistrationEmptyExport extends JXLSWorkbookStreamSource {
 
 	final private static Logger jexlLogger = (Logger) LoggerFactory.getLogger("org.apache.commons.jexl2.JexlEngine");
 	final private static Logger logger = (Logger) LoggerFactory.getLogger(JXLSRegistrationEmptyExport.class);
-	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("net.sf.jxls.tag.ForEachTag");
+	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("org.jxls.tag.ForEachTag");
 	static {
 		logger.setLevel(Level.INFO);
 		jexlLogger.setLevel(Level.ERROR);
@@ -112,8 +112,13 @@ public class JXLSRegistrationEmptyExport extends JXLSWorkbookStreamSource {
 			if (shape == null) {
 				throw new IllegalStateException("Instructions comment is missing its VML shape");
 			}
-			// POI 4 sets only the shape style; Excel also needs the note's Visible flag.
-			shape.getClientDataArray(0).addVisible(STTrueFalseBlank.TRUE);
+			// POI 5 already sets the flag on most shapes. Excel expects exactly one.
+			var data = shape.getClientDataArray(0);
+			if (data.sizeOfVisibleArray() == 0) {
+				data.addVisible(STTrueFalseBlank.TRUE);
+			} else {
+				data.setVisibleArray(0, STTrueFalseBlank.TRUE);
+			}
 		}
 	}
 

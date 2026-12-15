@@ -1,4 +1,14 @@
-# OWLCMS - Olympic Weightlifting Competition Management System 
+# OWLCMS Edu3D para Windows
+
+**[Descargar el paquete Windows x64 con Java incluido](https://github.com/Edu3D/owlcms4/releases/latest/download/OWLCMS-Edu3D-Windows-x64.zip)** · [Guía de instalación y ensayo](windows/LEEME.txt)
+
+Extrae el ZIP completo y abre `Instalar.cmd`. En el escritorio, **Ensayo** carga una competición de ejemplo en memoria. **Competicion** conserva los datos en el equipo. **Archivos** abre la carpeta con los enlaces del locutor y del atleta y el lector de botoneras.
+
+Esta edición independiente de Edu3D modifica el [proyecto de Jean-François Lamy y colaboradores](https://github.com/jflamy/owlcms4) bajo la [licencia Non-Profit OSL 3.0](LICENSE.txt). Incluye el teclado opcional 1–6 del locutor, lectores USB independientes, configuración MQTT local, ajustes de hojas de cálculo y distribución propia para Windows. Las instrucciones del proyecto original que aparecen más abajo instalan su versión oficial.
+
+Para reconstruir el ZIP de esta edición, parte de la distribución de producción de esta rama generada en CI en `owlcms/target/owlcms.zip`. Con un JDK 25 de Windows x64, ejecuta `windows\build.cmd` desde la raíz. El resultado y su SHA-256 se guardan en `target`. El flujo oficial de publicación de OWLCMS está destinado a los repositorios de la organización original.
+
+## OWLCMS - Olympic Weightlifting Competition Management System
 
 This free application is a fully-compliant weightlifting competition management system. 
 

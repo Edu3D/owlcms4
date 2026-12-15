@@ -36,7 +36,7 @@ public abstract class XLSXWorkbookStreamSource implements InputStreamFactory {
 
 	final private static Logger jexlLogger = (Logger) LoggerFactory.getLogger("org.apache.commons.jexl2.JexlEngine");
 	final private static Logger logger = (Logger) LoggerFactory.getLogger(XLSXWorkbookStreamSource.class);
-	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("net.sf.jxls.tag.ForEachTag");
+	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("org.jxls.tag.ForEachTag");
 	static {
 		logger.setLevel(Level.INFO);
 		jexlLogger.setLevel(Level.ERROR);

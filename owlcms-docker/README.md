@@ -1,5 +1,7 @@
 ## Testing Locally with Docker Desktop
 
+For Windows keypads programmed as digits 1–6, see the [Docker Desktop and USB keypad instructions](keypad/README.es.md). The root Dockerfile builds and tests the optional Linux keypad reader from source and enables the embedded MQTT broker.
+
 First, build the jars required for the Docker image. This produces the same shaded application jar used in production and stages it in `owlcms-docker/target/docker-context/`. Then build the root Dockerfile; this does not push an image to a remote registry.
 
 The command below does these steps.

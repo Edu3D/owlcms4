@@ -12,11 +12,12 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -34,9 +35,9 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
-import net.sf.jxls.transformer.XLSTransformer;
 
 import app.owlcms.apputils.DebugUtils;
+import app.owlcms.spreadsheet.LegacyTemplate;
 import app.owlcms.data.athlete.Athlete;
 import app.owlcms.data.athlete.AthleteRepository;
 import app.owlcms.data.athlete.EligibleForIndividualRankingStatus;
@@ -619,14 +620,8 @@ public class AthleteSorterTest {
         beans.put("nbAthletes", men.size() + women.size());
         beans.put("nbClubs", 0);
         try (InputStream input = getClass().getResourceAsStream("/templates/competitionBook/qc/" + template)) {
-            Workbook workbook = WorkbookFactory.create(input);
-            try {
-                new XLSTransformer().transformWorkbook(workbook, beans);
-                return workbook;
-            } catch (Exception e) {
-                workbook.close();
-                throw e;
-            }
+            byte[] result = LegacyTemplate.builder().withTemplate(input).buildAndFill(beans);
+            return WorkbookFactory.create(new ByteArrayInputStream(result));
         }
     }
 

@@ -52,7 +52,34 @@ Shortcuts refer to the key positions on a [US keyboard](https://kbdlayout.info/k
 
 For example, the number-row key `Digit1` is printed `1` on a US keyboard but can produce `&` on a French keyboard. Test the programmed keypad with the keyboard layout used on the competition computer.
 
-Keep the OWLCMS browser tab active. For a keypad attached to a decision display, click in the display's background so the browser receives the keypresses. Jury-member keypads must target the Jury Control page.
+For ordinary digit shortcuts, keep the OWLCMS browser tab active. For a keypad attached to a decision display, click in the display's background so the browser receives the keypresses. Jury-member keypads must target the Jury Control page.
+
+### Windows referee keypads sharing the announcer computer
+
+**Docker Desktop with the original 1–6 assignments.** Use the [isolated USB keypad reader](../../owlcms-docker/keypad/README.es.md) with dedicated USB devices attached to WSL 2. This keeps the digits available to the announcer's keyboard. The following F13–F18 procedure is an alternative for keypads attached directly to Windows.
+
+When the announcer and athlete-facing display share one Windows desktop, use the optional keypad helper with a **local** OWLCMS MQTT broker. It receives global hotkeys and sends individual votes to the selected platform. The announcer can type numbers while the athlete-facing display remains visible without focus.
+
+1. Assign each button a single function key (press and release). Remove the old digit macros. Verify that the keypad supports F13 through F18.
+
+   | Referee | White | Red |
+   | --- | --- | --- |
+   | 1 | F13 | F14 |
+   | 2 | F15 | F16 |
+   | 3 | F17 | F18 |
+
+2. Start OWLCMS and check the [MQTT settings](../100-AdvancedTopics/190-MQTT). Restrict access to the broker and configure authentication. The helper connects only to `127.0.0.1`. For authenticated connections provide `OWLCMS_MQTTUSERNAME` and `OWLCMS_MQTTPASSWORD` in the helper's environment. Anyone allowed to publish referee messages can submit votes independently of browser permissions.
+3. Use a JDK 25 installation and this checkout with an existing OWLCMS distribution JAR. The launcher finds a single versioned JAR in `owlcms/target`. If needed, set `OWLCMS_JAR` to the full path of a distribution JAR containing JNA and Paho. From the repository root in PowerShell, run the following command, replacing `A` with the exact platform name and `1883` with the local broker port if different.
+
+   ```powershell
+   .\owlcms\scripts\referee-keypad.cmd A 1883
+   ```
+
+4. Check for both `MQTT ONLINE` with the intended topic and `READY F13-F18`. Keep the console running in the same Windows session. If any shortcut is already taken, startup fails and releases the others. Close the conflicting program or shortcut before retrying.
+5. Before competition, use a test session with three referees. Open the athlete-facing attempt board, enable its audio if needed, then start the clock from Announcer. Type digits in the surname filter and leave the cursor there. Check both colors for all three referees across two attempts, including the down signal, without clicking the board. The athlete-facing lights are mirrored. The helper sends votes only and does not provide audio.
+6. Stop the helper with Ctrl+C in its console after the session. To return to direct browser input, restore the digit assignments and focus the board.
+
+The helper reserves F13–F18 for **all keyboards** on that desktop, including combinations with Shift, Ctrl and Alt. Use one platform per desktop and keep the session unlocked. Avoid Windows-key shortcuts during voting. Digit shortcuts on a focused decision board continue to work. A connection to the broker does not confirm a valid platform or acceptance of a vote. On `MQTT OFFLINE` or `DROPPED`, check the result with the officials. The helper reconnects automatically after a connection loss and does not queue offline votes. Messages use [refbox decisions](../100-AdvancedTopics/200-MQTTMessages) with QoS 0 and no retain flag.
 
 ### Referee and Jury-Member Mappings
 

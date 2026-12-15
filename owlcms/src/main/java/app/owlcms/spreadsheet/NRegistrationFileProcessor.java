@@ -493,7 +493,7 @@ public class NRegistrationFileProcessor {
 	}
 
 	/**
-	 * @see app.owlcms.spreadsheet.NRegistrationFileProcessor#appendErrors(java.lang.Runnable, java.util.function.Consumer, net.sf.jxls.reader.XLSReadStatus)
+	 * @see app.owlcms.spreadsheet.NRegistrationFileProcessor#appendErrors(java.lang.Runnable, java.util.function.Consumer, org.jxls.reader.XLSReadStatus)
 	 */
 	private void appendErrors(Runnable displayUpdater, Consumer<String> errorAppender) {
 		displayUpdater.run();

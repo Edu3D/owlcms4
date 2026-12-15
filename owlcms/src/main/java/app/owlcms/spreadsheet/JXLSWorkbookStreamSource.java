@@ -8,7 +8,6 @@ package app.owlcms.spreadsheet;
 
 import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -44,8 +43,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.jxls.builder.JxlsStreaming;
-import org.jxls.transform.poi.JxlsPoi;
 import org.slf4j.LoggerFactory;
 
 import com.vaadin.flow.component.UI;
@@ -79,8 +76,6 @@ import app.owlcms.utils.LoggerUtils;
 import app.owlcms.utils.ResourceWalker;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
-import net.sf.jxls.transformer.XLSTransformer;
-
 /**
  * Encapsulate a spreadsheet as a StreamSource so that it can be used as a
  * source of data when the user clicks on a link. This class converts the output
@@ -92,7 +87,7 @@ public abstract class JXLSWorkbookStreamSource implements StreamResourceWriter, 
 
 	final private static Logger jexlLogger = (Logger) LoggerFactory.getLogger("org.apache.commons.jexl2.JexlEngine");
 	final private static Logger logger = (Logger) LoggerFactory.getLogger(JXLSWorkbookStreamSource.class);
-	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("net.sf.jxls.tag.ForEachTag");
+	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("org.jxls.tag.ForEachTag");
 	private static ThreadLocal<Ranking> bestLifterRankingSystem = InheritableThreadLocal.withInitial(() -> null);
 	private static ThreadLocal<Boolean> noInterimScoresInResults = InheritableThreadLocal.withInitial(() -> null);
 	private static ThreadLocal<Boolean> includeScoresWithoutTotalSystem = InheritableThreadLocal.withInitial(() -> null);
@@ -580,12 +575,7 @@ public abstract class JXLSWorkbookStreamSource implements StreamResourceWriter, 
 			tempFile = File.createTempFile("jxlsTemplate", ".tmp");
 			FileUtils.copyInputStreamToFile(template, tempFile);
 
-			Workbook workbook = WorkbookFactory.create(new FileInputStream(tempFile));
-			if (checkJxls3(workbook)) {
-				jxls3Transform(stream, tempFile);
-			} else {
-				jxls1Transform(stream, workbook);
-			}
+			jxls3Transform(stream, tempFile);
 		} catch (StopProcessingException e) {
 			LoggerUtils.logError(logger, e);
 			// rethrow StopProcessingException directly so caller can handle it
@@ -659,10 +649,6 @@ public abstract class JXLSWorkbookStreamSource implements StreamResourceWriter, 
 		blank.setBorderBottom(BorderStyle.NONE);
 		cellLeft.setCellStyle(blank);
 		cellRight.setCellStyle(blank);
-	}
-
-	protected void configureTransformer(XLSTransformer transformer) {
-		// do nothing, to be overridden as needed,
 	}
 
 	protected void createStandardFooter(Workbook workbook) {
@@ -880,71 +866,8 @@ public abstract class JXLSWorkbookStreamSource implements StreamResourceWriter, 
 		}
 	}
 
-	private boolean checkJxls3(Workbook tempWorkbook) throws IOException {
-		boolean jxls3 = false;
-		Sheet sheet = tempWorkbook.getSheetAt(0); // Get the first sheet
-		Row row = sheet.getRow(0); // Get the first row (0-based)
-		if (row != null) {
-			Cell cell = row.getCell(0); // Get the first cell in the row (0-based)
-			if (cell != null) {
-				Comment comment = cell.getCellComment();
-				if (comment != null && comment.getString().getString().contains("jx:area")) {
-					jxls3 = true;
-
-					extractVariables(comment.getString().getString());
-					if (getLastLine() != null) {
-						this.setPageLength(getLastLine());
-					}
-				}
-			}
-		}
-		return jxls3;
-	}
-
 	private boolean isSizeOk(int size) {
 		return size < getSizeLimit();
-	}
-
-	private void jxls1Transform(OutputStream stream, Workbook workbook) {
-		XLSTransformer transformer = new XLSTransformer();
-		configureTransformer(transformer);
-		try {
-			HashMap<String, Object> reportingInfo = getReportingBeans();
-
-			@SuppressWarnings("unchecked")
-			List<Athlete> athletes = (List<Athlete>) reportingInfo.get("athletes");
-			if (athletes != null && (athletes.size() == 0 ? isEmptyOk() : isSizeOk(athletes.size()))) {
-				logger.info("{} before transformWorkbook", this.getTemplateFileName());
-				long start = System.currentTimeMillis();
-				transformer.transformWorkbook(workbook, reportingInfo);
-				logger.info("{} after transformWorkbook ({} ms)", this.getTemplateFileName(),
-						System.currentTimeMillis() - start);
-				if (workbook != null) {
-					postProcess(workbook);
-				}
-				logger.debug("after postprocess");
-			} else {
-				String localized = Translator.translate("NoAthletes");
-				logger./**/warn("No athletes: empty report.");
-				// treat as a validation failure -> stop processing and let caller handle the
-				// error
-				throw new StopProcessingException("NoAthletes", new RuntimeException(localized));
-			}
-		} catch (Throwable t) {
-			LoggerUtils.logError(logger, t);
-		}
-		if (workbook != null) {
-			logger.debug("writing stream");
-			try {
-				workbook.write(stream);
-				if (this.doneCallback != null) {
-					this.doneCallback.accept(null);
-				}
-			} catch (Throwable e) {
-				LoggerUtils.logError(logger, e);
-			}
-			logger.debug("wrote stream");
-		}
 	}
 
 	private void jxls3Transform(OutputStream stream, File templateFile) {
@@ -962,7 +885,23 @@ public abstract class JXLSWorkbookStreamSource implements StreamResourceWriter, 
 				tempFile = File.createTempFile("jxlsOutput", ".xlsx");
 				logger.info("starting jxls3 processing for {}", templateFile);
 				long start = System.currentTimeMillis();
-				JxlsPoi.fill(new FileInputStream(templateFile), JxlsStreaming.STREAMING_OFF, reportingInfo, tempFile);
+				try (Workbook templateWorkbook = WorkbookFactory.create(templateFile)) {
+					Sheet sheet = templateWorkbook.getSheetAt(0);
+					Row row = sheet.getRow(0);
+					if (row != null) {
+						Cell cell = row.getCell(0);
+						if (cell != null) {
+							Comment comment = cell.getCellComment();
+							if (comment != null && comment.getString().getString().contains("jx:area")) {
+								extractVariables(comment.getString().getString());
+								if (getLastLine() != null) {
+									setPageLength(getLastLine());
+								}
+							}
+						}
+					}
+				}
+				LegacyTemplate.builder().withTemplate(templateFile).buildAndFill(reportingInfo, tempFile);
 				logger.info("processing done: {}ms", System.currentTimeMillis() - start);
 				workbook = WorkbookFactory.create(tempFile);
 				if (workbook != null) {

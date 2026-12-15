@@ -582,17 +582,24 @@ public class MQTTMonitor extends Thread implements IUnregister, SafeEventBusRegi
 
 	private static MqttAsyncClient createMQTTClient(FieldOfPlay fop, String clientId) throws MqttException {
 		String server = Config.getCurrent().getParamMqttServer();
-		server = (server != null && !server.isBlank() ? server : "127.0.0.1");
 		String port = Config.getCurrent().getParamMqttPort();
 		port = (port != null ? port : "1883");
-		String string = port.startsWith("8") ? "ssl://" : "tcp://";
-		logger.info("connecting to MQTT {}{}:{}", string, server, port);
+		String uri = brokerUri(server, port);
+		logger.info("connecting to MQTT {}", uri);
 
 		MqttAsyncClient client = new MqttAsyncClient(
-				string + server + ":" + port,
+				uri,
 				clientId, // ClientId
 				new MemoryPersistence()); // Persistence
 		return client;
+	}
+
+	static String brokerUri(String server, String port) {
+		// The embedded Moquette listener uses plain TCP even when mapped to a port such as 8081.
+		if (server == null || server.isBlank()) {
+			return "tcp://127.0.0.1:" + port;
+		}
+		return (port.startsWith("8") ? "ssl://" : "tcp://") + server + ":" + port;
 	}
 
 	static String buildMqttClientId(String platformName, boolean simulator, LocalDateTime startupTime) {

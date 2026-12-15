@@ -67,7 +67,7 @@ public class NRegistrationFileUploadDialog extends Dialog {
 	private static final String UNSUPPORTED_REGISTRATION_UPLOAD_MESSAGE_KEY = "Upload.UnsupportedSpreadsheetFormat";
 
 	public final static Logger logger = (Logger) LoggerFactory.getLogger(NRegistrationFileUploadDialog.class);
-	final static Logger jxlsLogger = (Logger) LoggerFactory.getLogger("net.sf.jxls.reader.SimpleBlockReaderImpl");
+	final static Logger jxlsLogger = (Logger) LoggerFactory.getLogger("org.jxls.reader.SimpleBlockReaderImpl");
 
 	static {
 		jxlsLogger.setLevel(Level.ERROR);

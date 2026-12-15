@@ -20,6 +20,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.UI;
@@ -42,9 +43,11 @@ import com.vaadin.flow.component.notification.Notification.Position;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.dom.DomListenerRegistration;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Location;
 import com.vaadin.flow.router.QueryParameters;
 import app.owlcms.access.AccessUi;
 import app.owlcms.access.Access;
@@ -107,6 +110,8 @@ public class AnnouncerContent extends AthleteGridContent implements HasDynamicTi
 	private long previousDecisionMillis = 0L;
 	private HorizontalLayout timerButtons;
 	private boolean singleReferee;
+	private boolean refereeKeys;
+	private DomListenerRegistration refereeKeyListener;
 	Map<String, List<String>> urlParameterMap = new HashMap<>();
 	private JuryDecisionDialog juryConfirmationDialog;
 	private boolean liveLights;
@@ -192,7 +197,51 @@ public class AnnouncerContent extends AthleteGridContent implements HasDynamicTi
 	@Override
 	public String getPageTitle() {
 		String suffix = FieldOfPlay.getFopNameIfMultiple(getFop());
-		return Translator.translate("Announcer") + suffix;
+		return Translator.translate("Announcer") + suffix
+		        + (refereeKeys ? " · " + Translator.translate("Referee") : "");
+	}
+
+	@Override
+	public Map<String, List<String>> readParams(Location location, Map<String, List<String>> parametersMap) {
+		var params = super.readParams(location, parametersMap);
+		refereeKeys = getClass() == AnnouncerContent.class
+		        && location.getQueryParameters().getSingleParameter("refereeKeys").map(Boolean::parseBoolean).orElse(false);
+		getUI().ifPresent(this::registerRefereeKeys);
+		return params;
+	}
+
+	private void registerRefereeKeys(UI attachedUI) {
+		clearRefereeKeys();
+		if (!refereeKeys || !hasDecisionButtonsControl()) {
+			return;
+		}
+		// Filter in the browser so typing in a Vaadin field or a dialog never sends a vote.
+		refereeKeyListener = attachedUI.getElement().addEventListener("keydown", event -> {
+			String code = event.getEventData().path("event.code").asString("");
+			FieldOfPlay fop = getFop();
+			if (!refereeKeys || !hasDecisionButtonsControl() || fop == null || fop.isSingleReferee()
+			        || fop.getCurAthlete() == null || !code.matches("(Digit|Numpad)[1-6]")) {
+				return;
+			}
+			int index = code.charAt(code.length() - 1) - '1';
+			// A referee vote must follow the normal down-signal workflow, unlike an explicit announcer decision.
+			fop.fopEventPost(new FOPEvent.DecisionUpdate(refereeKeyListener, index / 2, index % 2 == 0),
+			        AuditActor.capture(getPrincipal(), this));
+		}).addEventData("event.code").setFilter("""
+		        !event.repeat && !event.isComposing && !event.defaultPrevented &&
+		        !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+		        /^(Digit|Numpad)[1-6]$/.test(event.code) &&
+		        !document.querySelector('vaadin-dialog[opened],vaadin-dialog-overlay[opened],dialog[open],[role="dialog"][aria-modal="true"]') &&
+		        !event.composedPath().some(el => el.isContentEditable ||
+		            el.matches?.('input,textarea,select,[role="textbox"],[role="combobox"],[role="spinbutton"],vaadin-select,vaadin-combo-box'))
+		        """);
+	}
+
+	private void clearRefereeKeys() {
+		if (refereeKeyListener != null) {
+			refereeKeyListener.remove();
+			refereeKeyListener = null;
+		}
 	}
 
 	@Override
@@ -1199,6 +1248,7 @@ public class AnnouncerContent extends AthleteGridContent implements HasDynamicTi
 	@Override
 	protected void onAttach(AttachEvent attachEvent) {
 		super.onAttach(attachEvent);
+		registerRefereeKeys(attachEvent.getUI());
 		this.ui = UI.getCurrent();
 		createTopBarGroupSelect();
 		FieldOfPlay fop = getFop();
@@ -1208,6 +1258,12 @@ public class AnnouncerContent extends AthleteGridContent implements HasDynamicTi
 		// setLiveLights(!FeatureSwitch.NO_LIVE_LIGHTS.isEffective());
 		// setCenterNotifications(FeatureSwitch.CENTER_ANNOUNCER_NOTIFICATIONS.isEffective());
 		defineFilters(this.getCrudGrid());
+	}
+
+	@Override
+	protected void onDetach(DetachEvent event) {
+		clearRefereeKeys();
+		super.onDetach(event);
 	}
 
 	private void applyPassiveControls() {

@@ -1,0 +1,90 @@
+OWLCMS Edu3D para Windows x64
+Edición independiente de https://github.com/jflamy/owlcms4
+Código y modificaciones de Edu3D en https://github.com/Edu3D/owlcms4
+Licencia Non-Profit OSL 3.0 en programa\LICENSE.txt. Java 25 de Eclipse
+Temurin incluido con sus avisos en programa\runtime\legal.
+Fuentes de Java en https://github.com/adoptium/temurin25-binaries/releases
+y https://github.com/openjdk/jdk25u
+
+ANTES DEL SÁBADO
+
+1. Extrae el ZIP completo en una carpeta local corta. No ejecutes archivos
+   dentro del ZIP. Comprueba el SHA-256 publicado con Get-FileHash.
+2. Ejecuta Instalar.cmd con tu usuario de Windows. Copia el programa en
+   %LOCALAPPDATA%\OWLCMS-Edu3D\programa y crea accesos en el escritorio.
+   También puedes abrir directamente los .cmd de la carpeta programa.
+   El acceso Archivos abre la carpeta del programa con los enlaces.
+   No necesitas Docker, Maven, Java del sistema ni el panel oficial.
+3. Ejecuta Ensayo.cmd y deja la consola abierta. Espera a OWLCMS Ready.
+   Abre Locutor-ensayo.url y Atleta-ensayo.url en dos ventanas.
+   Si el navegador no abre los accesos, utiliza estos enlaces
+   http://127.0.0.1:18080/lifting/announcer?fop=A&group=M1&refereeKeys=true
+   http://127.0.0.1:18080/displays/athleteFacingDecision?fop=A
+4. Inicia el levantamiento y el reloj. Activa el sonido en el tablero y
+   vuelve a hacer clic en una zona libre del locutor. Pulsa 1, 3 y 5.
+   Espera los tres blancos. En el siguiente intento prueba 2, 4 y 6.
+   Escribir en Apellido no debe producir votos. El ensayo usa una base en
+   memoria que se borra al salir. Cierra el servidor con Ctrl+C.
+
+COMPETICIÓN
+
+1. Ejecuta Competicion.cmd. Abre http://127.0.0.1:8080/ y configura la
+   competición o importa la copia JSON que exportaste desde el otro PC.
+   El ZIP no incluye tus datos reales. Verifica tanda, tarima, idioma,
+   pesaje, reglas, sonido y tres jueces. Ensaya la restauración antes.
+2. Abre Locutor.url y Atleta.url. Ambos usan la tarima A. Para otra
+   tarima sustituye fop=A en las dos URL. Los puertos se limitan al PC
+   local. HTTP 8080, MQTT 8081, WebSocket interno 9090. En ensayo se
+   usan 18080, 18081 y 19090. Evita otros programas que usen esos puertos.
+3. Con las botoneras independientes usa el locutor normal. El parámetro
+   refereeKeys=true permite votar desde el teclado en el locutor cuando
+   tiene foco fuera de los campos de texto. Registra votos reales en la
+   competición abierta. No lo actives junto con el lector independiente.
+4. Guarda copias JSON en una unidad externa y verifica que pueden leerse.
+   La base local se guarda en %LOCALAPPDATA%\OWLCMS-Edu3D\datos\database.
+   Detén el servidor con Ctrl+C antes de actualizar o copiar la base.
+   No borres la carpeta datos. Guarda también una copia del ZIP probado.
+
+BOTONERAS INDEPENDIENTES
+
+Desde una consola en la carpeta programa, después de arrancar OWLCMS,
+elige una de las dos alternativas. Solo el modo de teclado en el locutor
+y la opción F13 funcionan sin instalar componentes adicionales.
+
+A. Teclas 1 a 6 y teclado del locutor independiente.
+   Requiere WSL 2 con Ubuntu y usbipd-win instalados antes de viajar.
+   https://learn.microsoft.com/windows/wsl/connect-usb
+   Identifica cada botonera con usbipd list. No asignes a WSL el teclado
+   del locutor, el ratón ni el concentrador USB. Sustituye BUSID por el
+   identificador real. Solo bind necesita administrador la primera vez.
+   usbipd bind --busid BUSID
+   usbipd attach --wsl --busid BUSID
+   wsl -d Ubuntu -- cat /proc/bus/input/devices
+   wsl -d Ubuntu -- ls -l /dev/input
+   Comprueba que tu usuario de Ubuntu tenga permiso de lectura en los
+   eventos de las botoneras. Identifica los números eventN en orden de
+   juez. Verifica las rutas cada vez que conectes los USB.
+   Ejemplo para tres dispositivos event2, event3 y event4
+   .\Botoneras.cmd ensayo A 2 3 4
+   .\Botoneras.cmd competicion A 2 3 4
+   Para una única interfaz con las seis teclas usa un solo número.
+   .\Botoneras.cmd competicion A 2
+   Asignación por juez, blanco y rojo respectivamente
+   1 y 2, 3 y 4, 5 y 6.
+   Para devolver cada dispositivo a Windows al final de la competición
+   usbipd detach --busid BUSID
+
+B. Teclas programables F13 a F18 y Windows sin WSL.
+   Programa cada tecla para pulsar y soltar una vez. Juez 1 F13/F14,
+   juez 2 F15/F16, juez 3 F17/F18. Blanco primero y rojo después.
+   .\Botoneras.cmd ensayo A F13
+   .\Botoneras.cmd competicion A F13
+   Estas teclas se reservan en todos los teclados de esa sesión.
+
+Mantén el lector abierto y comprueba READY y los votos en la tarima
+correcta. Si falla la conexión, pausa la competición y comprueba las
+luces antes de repetir votos. Si activas credenciales, proporciona
+OWLCMS_MQTTUSERNAME y OWLCMS_MQTTPASSWORD en el entorno del lector.
+No escribas contraseñas en los scripts. Prueba los USB reales, el audio
+y una desconexión antes de la competición. Como respaldo usa las teclas
+1 a 6 con el foco dentro del tablero del atleta y el lector detenido.

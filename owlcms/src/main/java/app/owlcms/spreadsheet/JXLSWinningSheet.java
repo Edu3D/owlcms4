@@ -51,7 +51,7 @@ public class JXLSWinningSheet extends JXLSWorkbookStreamSource {
 
 	final private static Logger jexlLogger = (Logger) LoggerFactory.getLogger("org.apache.commons.jexl2.JexlEngine");
 	final private static Logger logger = (Logger) LoggerFactory.getLogger(JXLSWinningSheet.class);
-	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("net.sf.jxls.tag.ForEachTag");
+	final private static Logger tagLogger = (Logger) LoggerFactory.getLogger("org.jxls.tag.ForEachTag");
 	private static final DateTimeFormatter IWF_DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 	private static final int BODYWEIGHT_CATEGORY_COLUMN = 0;
 	private static final int GENDER_COLUMN = 5;
