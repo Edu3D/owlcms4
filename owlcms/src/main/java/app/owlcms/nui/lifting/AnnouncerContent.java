@@ -210,6 +210,15 @@ public class AnnouncerContent extends AthleteGridContent implements HasDynamicTi
 		return params;
 	}
 
+	// Some Windows input methods send a digit but no physical scan code to WebView2.
+	// Resolve one keydown to one vote, keeping the physical row/numpad mapping first.
+	static int refereeButton(String code, String key) {
+		if (code.matches("(Digit|Numpad)[1-6]")) {
+			return code.charAt(code.length() - 1) - '1';
+		}
+		return key.matches("[1-6]") ? key.charAt(0) - '1' : -1;
+	}
+
 	private void registerRefereeKeys(UI attachedUI) {
 		clearRefereeKeys();
 		if (!refereeKeys || !hasDecisionButtonsControl()) {
@@ -217,20 +226,20 @@ public class AnnouncerContent extends AthleteGridContent implements HasDynamicTi
 		}
 		// Filter in the browser so typing in a Vaadin field or a dialog never sends a vote.
 		refereeKeyListener = attachedUI.getElement().addEventListener("keydown", event -> {
-			String code = event.getEventData().path("event.code").asString("");
+			var data = event.getEventData();
+			int index = refereeButton(data.path("event.code").asString(""), data.path("event.key").asString(""));
 			FieldOfPlay fop = getFop();
 			if (!refereeKeys || !hasDecisionButtonsControl() || fop == null || fop.isSingleReferee()
-			        || fop.getCurAthlete() == null || !code.matches("(Digit|Numpad)[1-6]")) {
+			        || fop.getCurAthlete() == null || index < 0) {
 				return;
 			}
-			int index = code.charAt(code.length() - 1) - '1';
 			// A referee vote must follow the normal down-signal workflow, unlike an explicit announcer decision.
 			fop.fopEventPost(new FOPEvent.DecisionUpdate(refereeKeyListener, index / 2, index % 2 == 0),
 			        AuditActor.capture(getPrincipal(), this));
-		}).addEventData("event.code").setFilter("""
+		}).addEventData("event.code").addEventData("event.key").setFilter("""
 		        !event.repeat && !event.isComposing && !event.defaultPrevented &&
 		        !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
-		        /^(Digit|Numpad)[1-6]$/.test(event.code) &&
+		        (/^(Digit|Numpad)[1-6]$/.test(event.code) || (event.isTrusted && /^[1-6]$/.test(event.key))) &&
 		        !document.querySelector('vaadin-dialog[opened],vaadin-dialog-overlay[opened],dialog[open],[role="dialog"][aria-modal="true"]') &&
 		        !event.composedPath().some(el => el.isContentEditable ||
 		            el.matches?.('input,textarea,select,[role="textbox"],[role="combobox"],[role="spinbutton"],vaadin-select,vaadin-combo-box'))

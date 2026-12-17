@@ -51,6 +51,7 @@ import app.owlcms.access.Principal;
 import app.owlcms.access.SessionLogout;
 import app.owlcms.audit.AuthAudit;
 import app.owlcms.data.config.Config;
+import app.owlcms.desktop.DesktopSession;
 import app.owlcms.i18n.Translator;
 import app.owlcms.init.OwlcmsFactory;
 import app.owlcms.init.OwlcmsSession;
@@ -503,6 +504,9 @@ public class OwlcmsLayout extends AppLayout implements AfterNavigationObserver {
 		RouterLink link = new RouterLink();
 		link.add(viewIcon, new Span(viewName));
 		link.setRoute(viewClass);
+		if (DesktopSession.enabled()) {
+			link.getElement().setAttribute("target", "_blank");
+		}
 		link.setTabIndex(-1);
 
 		return new Tab(link);

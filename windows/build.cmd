@@ -6,6 +6,7 @@ if not exist "owlcms\target\owlcms.zip" exit /b 2
 set "stage=target\windows-%RANDOM%-%RANDOM%"
 if exist "%stage%" exit /b 3
 set "package=%stage%\OWLCMS-Edu3D"
+if /i "%~1"=="desktop" set "package=%stage%\OWLCMS-Edu3D-Escritorio"
 set "program=%package%\programa"
 set "src=owlcms\src\main\java\app\owlcms"
 mkdir "%program%\classes" || exit /b 1
@@ -13,7 +14,8 @@ tar.exe -xf owlcms\target\owlcms.zip -C "%program%" owlcms.jar local || exit /b 
 set "jar=%program%\owlcms.jar"
 rem Recompile the fork's server changes against the distribution, including an older staged 69.1 assembly.
 javac -encoding UTF-8 -proc:none -cp "%jar%" -d "%program%\classes" ^
- "%src%\Main.java" "%src%\monitors\MQTTMonitor.java" "%src%\monitors\WindowsRefereeKeypad.java" ^
+ "%src%\Main.java" "%src%\desktop\DesktopSession.java" "%src%\monitors\MQTTMonitor.java" "%src%\monitors\WindowsRefereeKeypad.java" ^
+ "%src%\nui\home\HomeNavigationContent.java" "%src%\nui\shared\OwlcmsLayout.java" ^
  "%src%\nui\lifting\AnnouncerContent.java" "%src%\nui\preparation\NRegistrationFileUploadDialog.java" ^
  "%src%\spreadsheet\LegacyTemplate.java" %src%\spreadsheet\JXLS*.java ^
  "%src%\spreadsheet\NRegistrationFileProcessor.java" "%src%\spreadsheet\XLSXWorkbookStreamSource.java" ^
@@ -21,14 +23,23 @@ javac -encoding UTF-8 -proc:none -cp "%jar%" -d "%program%\classes" ^
 javac -encoding UTF-8 -proc:none -cp "%program%\classes;%jar%" -d "%stage%\tests" owlcms-docker\keypad\LinuxRefereeKeypadTest.java || exit /b 1
 java -ea -cp "%stage%\tests;%program%\classes;%jar%" app.owlcms.monitors.LinuxRefereeKeypadTest || exit /b 1
 jlink --add-modules java.se,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.localedata,jdk.zipfs,jdk.management,jdk.management.agent,jdk.naming.dns,jdk.httpserver,jdk.security.auth,jdk.security.jgss,jdk.attach,jdk.compiler,jdk.jfr,jdk.jdi,jdk.net,jdk.xml.dom,jdk.accessibility,jdk.crypto.mscapi,jdk.naming.rmi,jdk.sctp,jdk.unsupported.desktop --strip-debug --no-header-files --no-man-pages --compress=zip-6 --output "%program%\runtime" || exit /b 1
-copy /y "windows\Instalar.cmd" "%package%\" >nul || exit /b 1
-copy /y "windows\LEEME.txt" "%package%\" >nul || exit /b 1
-for %%F in (Servidor.cmd Ensayo.cmd Competicion.cmd Botoneras.cmd LEEME.txt Locutor.url Atleta.url Locutor-ensayo.url Locutor-botoneras-ensayo.url Atleta-ensayo.url) do copy /y "windows\%%F" "%program%\" >nul || exit /b 1
+copy /y "windows\Servidor.cmd" "%program%\" >nul || exit /b 1
 copy /y "LICENSE.txt" "%program%\" >nul || exit /b 1
 copy /y "playwright\fixtures\jury-scenarios.json" "%program%\ejemplo.json" >nul || exit /b 1
 copy /y "owlcms\src\main\resources\META-INF\resources\icons\owlcms.ico" "%program%\" >nul || exit /b 1
 git rev-parse HEAD > "%program%\revision.txt" || exit /b 1
+if /i "%~1"=="desktop" goto desktop
+copy /y "windows\Instalar.cmd" "%package%\" >nul || exit /b 1
+copy /y "windows\LEEME.txt" "%package%\" >nul || exit /b 1
+for %%F in (Ensayo.cmd Competicion.cmd Botoneras.cmd LEEME.txt Locutor.url Atleta.url Locutor-ensayo.url Locutor-botoneras-ensayo.url Atleta-ensayo.url) do copy /y "windows\%%F" "%program%\" >nul || exit /b 1
 set "archive=target\OWLCMS-Edu3D-Windows-x64.zip"
 tar.exe -a -cf "%archive%" -C "%stage%" OWLCMS-Edu3D || exit /b 1
-powershell.exe -NoProfile -NonInteractive -Command "$f=Get-Item $env:archive; $hash=(Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); Set-Content -Encoding ascii -LiteralPath ($f.FullName+'.sha256') -Value ($hash+'  '+$f.Name); Write-Output $hash"
+goto checksum
+:desktop
+javac -encoding UTF-8 -proc:none -cp "%program%\classes;%jar%" -d "%program%\classes" windows\desktop\KeypadHost.java || exit /b 1
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File windows\desktop\Build.ps1 -Destination "%package%" || exit /b 1
+set "archive=target\OWLCMS-Edu3D-Escritorio-x64.zip"
+tar.exe -a -cf "%archive%" -C "%stage%" OWLCMS-Edu3D-Escritorio || exit /b 1
+:checksum
+powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $f=Get-Item $env:archive; $s=$f.OpenRead(); try{$hash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($s)).Replace('-','').ToLowerInvariant()}finally{$s.Dispose()}; Set-Content -Encoding ascii -LiteralPath ($f.FullName+'.sha256') -Value ($hash+'  '+$f.Name); Write-Output $hash"
 exit /b %errorlevel%

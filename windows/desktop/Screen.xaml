@@ -1,0 +1,59 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="1200" Height="820" MinWidth="345" MinHeight="300" Background="#F4F6F8"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#F4F9FA"/>
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="29"/>
+      <Setter Property="Width" Value="36"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Box" CornerRadius="6" Background="{TemplateBinding Background}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#355460"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="Background" Value="#166E63"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".38"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" x:Name="Toolbar" Padding="7,4" Background="#142F3A">
+      <DockPanel>
+        <Button x:Name="Launcher" Content="&#xE80F;" Background="#146659" Foreground="#A1FCE0"
+                ToolTip="{DynamicResource Desktop.Center}" AutomationProperties.Name="{DynamicResource Desktop.Center}"/>
+        <Button x:Name="Back" Content="&#xE72B;" IsEnabled="False"
+                ToolTip="{DynamicResource Desktop.Back}" AutomationProperties.Name="{DynamicResource Desktop.Back}"/>
+        <Button x:Name="Reload" Content="&#xE72C;" ToolTip="{DynamicResource Refresh}" AutomationProperties.Name="{DynamicResource Refresh}"/>
+        <Button DockPanel.Dock="Right" x:Name="Full" Content="&#xE740;" ToolTip="{DynamicResource Desktop.Fullscreen}"
+                AutomationProperties.Name="{DynamicResource Desktop.Fullscreen}"/>
+        <Button DockPanel.Dock="Right" x:Name="Monitor" Content="&#xE7F4;" ToolTip="{DynamicResource Desktop.NextMonitor}"
+                AutomationProperties.Name="{DynamicResource Desktop.NextMonitor}"/>
+        <Button DockPanel.Dock="Right" x:Name="Print" Content="&#xE749;" ToolTip="{DynamicResource Print}"
+                AutomationProperties.Name="{DynamicResource Print}"/>
+        <TextBlock x:Name="Context" Foreground="#B1C9D0" FontSize="13" VerticalAlignment="Center"
+                   HorizontalAlignment="Center" Margin="9,0" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+    <Grid>
+      <StackPanel x:Name="Loading" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock x:Name="Notice" Text="{DynamicResource Desktop.Starting}" FontSize="16" Foreground="#345462"
+                   HorizontalAlignment="Center"/>
+        <ProgressBar x:Name="Progress" Height="3" Width="140" Margin="0,14,0,0" IsIndeterminate="True" Foreground="#07816B"/>
+      </StackPanel>
+      <ContentControl x:Name="Container" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    </Grid>
+  </DockPanel>
+</Window>

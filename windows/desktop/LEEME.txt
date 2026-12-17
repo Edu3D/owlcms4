@@ -1,0 +1,116 @@
+OWLCMS Edu3D | Escritorio para Windows x64 | Versión de prueba
+
+1. Extrae el ZIP completo en una carpeta local. Abre OWLCMS.exe.
+   Para instalarlo y crear un acceso en el escritorio, cierra la aplicación
+   y ejecuta Instalar.cmd con tu usuario habitual. No hace falta Docker.
+   Se incluyen Java y las bibliotecas de WebView2. Se necesita Windows x64,
+   .NET Framework 4.8 y el entorno de ejecución Microsoft Edge WebView2.
+   Si falta WebView2, instala Evergreen x64 de Microsoft. El instalador
+   independiente sirve para preparar el PC sin conexión en el recinto.
+   https://developer.microsoft.com/es-es/microsoft-edge/webview2/
+   https://dotnet.microsoft.com/es-es/download/dotnet-framework/net48
+   El ejecutable de esta edición no lleva firma digital.
+   Conserva la carpeta completa junto al EXE. La instalación opcional
+   crea el acceso «OWLCMS Edu3D - Escritorio» y copia el programa en
+   %LOCALAPPDATA%\OWLCMS-Edu3D-Escritorio\app
+
+2. Ensayo utiliza datos de ejemplo y se vacía al detener la central.
+   La tarima A y la tanda M1 están preparadas para probar tres jueces.
+   Para probar el teclado elige Teclado 1-6 y Abrir las dos ventanas.
+   En Locutor pulsa Iniciar Levantamiento y el botón verde del reloj.
+   Activa el sonido una vez en la ventana del atleta. Haz clic en una
+   zona libre del locutor.
+   Pulsa 1, 3 y 5 para tres blancos y, en el siguiente intento, 2, 4 y 6
+   para tres rojos. Al escribir en Apellido no se emiten votos.
+
+3. Cada pantalla se abre en una ventana de Windows. Puedes moverla con el
+   ratón, cambiar de monitor con Win+Mayús+Flecha o usar el botón de monitor.
+   Si solo hay un monitor, la pareja se coloca lado a lado. Con dos, el
+   locutor se abre en el monitor de la central y el atleta en el otro.
+   F11 alterna la pantalla completa. Esc sale de la pantalla completa.
+   La casa de la barra superior recupera la central. La impresora abre
+   la vista de impresión. Abrir OWLCMS.exe por segunda vez vuelve a la central.
+   En Ventanas abiertas puedes recuperar o cerrar una ventana concreta.
+   Iniciar abre el inicio clásico. Los accesos de Pantallas también inician
+   el servidor si está detenido. Minimiza la central para seguir trabajando.
+   Detener o cerrar la central pide confirmación y cierra todas las pantallas.
+   Cierra antes los formularios y guarda la información pendiente.
+
+4. Competición tiene una base persistente e independiente de la versión
+   anterior. Para trasladar los datos, usa Preparación > Exportar base de
+   datos en el equipo de origen. En la edición de escritorio ve a Preparación
+   > Importar base de datos. Elige el JSON y pulsa Importar y reiniciar.
+   La operación reemplaza los datos de destino. Guarda antes una copia.
+   Al exportar un JSON o una hoja de cálculo aparece Guardar. Puedes elegir
+   el destino. La carpeta propuesta es «exportaciones» dentro de la carpeta
+   de datos del modo elegido. Comprueba el nombre del archivo guardado.
+   Al arrancar de nuevo revisa la tarima, la tanda, los tres jueces y el
+   sonido. Deja Tanda en blanco si vas a elegirla en el locutor.
+   Durante la competición haz copias JSON en una unidad externa.
+   Los datos y las preferencias están en
+   %LOCALAPPDATA%\OWLCMS-Edu3D-Escritorio
+   No borres la carpeta datos. La instalación estable sigue por separado.
+
+5. Elige un solo modo de botoneras antes de iniciar la central.
+   Sin lector permite usar los controles normales de OWLCMS.
+   Teclado 1-6 permite votar desde el locutor activo con foco fuera de los
+   campos de texto. También se mantienen los controles del tablero enfocado.
+   El teclado por sí solo no distingue el teclado del locutor de un USB.
+
+   USB 1-6 (WSL) mantiene los dígitos de las botoneras sin escribirlos en el
+   locutor. Se necesita WSL 2 con Ubuntu y usbipd-win. Comprueba los eventos
+   antes de cada conexión. Solo se leen los dispositivos que indiques.
+   https://learn.microsoft.com/es-es/windows/wsl/connect-usb
+   Puedes descargar el instalador MSI oficial de usbipd-win sin usar WinGet.
+   https://github.com/dorssel/usbipd-win/releases/latest
+   Con Ubuntu abierto, identifica con usbipd list cada botonera por separado.
+   Sustituye 4-2 por el BUSID de la botonera correcta. Nunca selecciones
+   el teclado del locutor, un ratón o el concentrador USB. El primer bind
+   requiere administrador. Usa una red de confianza.
+
+   usbipd bind --busid 4-2
+   usbipd attach --wsl --busid 4-2
+   wsl -d Ubuntu -- cat /proc/bus/input/devices
+   wsl -d Ubuntu -- ls -l /dev/input
+
+   Verifica que tu usuario de Ubuntu tenga permiso de lectura en eventN.
+   Indica los números en el launcher en orden de juez, por ejemplo 2 3 4
+   para event2, event3 y event4. Si hay un solo dispositivo con las seis
+   teclas, escribe solo su número. Juez 1 usa 1 y 2, juez 2 usa 3 y 4,
+   juez 3 usa 5 y 6. El primer botón de cada pareja es blanco.
+   Al terminar devuelve cada USB a Windows con usbipd detach --busid 4-2.
+   Para dejar de compartirlo usa usbipd unbind --busid 4-2 como administrador.
+
+   F13-F18 funciona sin WSL si reprogramas las botoneras en Windows.
+   Configura una pulsación por botón. Juez 1 F13/F14, juez 2 F15/F16,
+   juez 3 F17/F18. Se reservan esas teclas en toda la sesión de Windows.
+
+   Verifica los votos físicos en Ensayo con el cursor en Apellido antes de
+   competir. Si hay un fallo, pausa y comprueba el último intento. No repitas
+   votos a ciegas. No arranques otro lector manualmente mientras uses este.
+
+6. El servidor y MQTT solo están disponibles en este PC. Competición usa
+   HTTP 8080, MQTT 8081 y WebSocket 9090. Ensayo usa 18080, 18081 y 19090.
+   Si un puerto está ocupado, cierra la otra instancia solo después de
+   comprobar que no está en uso. El launcher nunca detiene un servidor ajeno.
+   En caso de error consulta la carpeta de datos y su subcarpeta logs.
+   La sesión de WebView2 está separada entre Ensayo y Competición.
+   El launcher y las vistas arrancan en español de España. Puedes definir
+   EDU3D_LANGUAGE antes de abrir el launcher, por ejemplo en o es_ES.
+   Las vistas también tienen el selector de idioma de OWLCMS.
+
+7. El día del evento prueba el equipo antes de abrir la base real.
+   Comprueba en Ensayo las tres luces, el sonido y los monitores. Detén
+   la central. Selecciona Competición, configura tarima y botoneras, y
+   revisa que estás usando la tanda correcta. El launcher inicia siempre
+   en Ensayo y no activa lectores USB por su cuenta. Al terminar exporta
+   un JSON de la competición y espera al cierre de la central.
+
+Edición independiente de https://github.com/Edu3D/owlcms4
+Proyecto original de Jean-François Lamy y colaboradores.
+https://github.com/jflamy/owlcms4
+Licencia Non-Profit OSL 3.0 en programa\LICENSE.txt.
+Java 25 de Eclipse Temurin con sus avisos en programa\runtime\legal.
+https://github.com/adoptium/temurin25-binaries/releases
+https://github.com/openjdk/jdk25u
+Avisos de Microsoft en WebView2-LICENSE.txt y WebView2-NOTICE.txt.

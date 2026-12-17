@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.text.ParseException;
 import java.time.Instant;
 // ...existing imports...
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -63,6 +64,7 @@ import app.owlcms.data.jpa.LocalDateTimeTextMigration;
 import app.owlcms.data.jpa.ProdData;
 import app.owlcms.data.platform.PlatformRepository;
 import app.owlcms.data.records.RecordDefinitionReader;
+import app.owlcms.desktop.DesktopSession;
 import app.owlcms.i18n.Translator;
 import app.owlcms.init.InitialData;
 import app.owlcms.init.OwlcmsFactory;
@@ -202,7 +204,7 @@ public class Main {
     private static volatile boolean mqttPortInUse;
 
     public static EmbeddedJetty doRun() {
-        boolean localOnly = StartupUtils.getBooleanParam("localOnly");
+        boolean localOnly = DesktopSession.enabled() || StartupUtils.getBooleanParam("localOnly");
         if (!localOnly) {
             startMdns();
         }
@@ -221,6 +223,9 @@ public class Main {
             } catch (Exception e) {
                 logger.error("cannot start server {}\\n{}", e, LoggerUtils.stackTrace(e));
                 embeddedJetty.stop("OWLCMS initialization failed");
+                if (DesktopSession.enabled()) {
+                    System.exit(128);
+                }
             }
         });
         server.start();
@@ -415,6 +420,12 @@ public class Main {
         exitWhenWrapperExits();
 
         init();
+        if (DesktopSession.enabled()) {
+            DesktopSession.watchLauncher(() -> {
+                prepareForExit("desktop");
+                System.exit(0);
+            });
+        }
         doRun();
     }
 
@@ -461,7 +472,7 @@ public class Main {
         mqttConfig.setProperty(IConfig.ALLOW_ANONYMOUS_PROPERTY_NAME, Boolean.TRUE.toString());
         mqttConfig.setProperty(IConfig.AUTHENTICATOR_CLASS_NAME, "app.owlcms.init.MoquetteAuthenticator");
         mqttConfig.setProperty(IConfig.AUTHORIZATOR_CLASS_NAME, "app.owlcms.init.MoquetteAuthorizatorPolicy");
-        if (StartupUtils.getBooleanParam("localOnly")) {
+        if (DesktopSession.enabled() || StartupUtils.getBooleanParam("localOnly")) {
             mqttConfig.setProperty(IConfig.HOST_PROPERTY_NAME, "127.0.0.1");
         }
         mqttConfig.setProperty(IConfig.PORT_PROPERTY_NAME, Config.getCurrent().getParamMqttPort());
@@ -490,7 +501,7 @@ public class Main {
         }
 
         final Server broker = new Server();
-        List<InterceptHandler> userHandlers = new java.util.ArrayList<>();
+        List<InterceptHandler> userHandlers = new ArrayList<>();
         userHandlers.add(new MQTTInterceptHandlers.PublisherListener());
         userHandlers.add(new MQTTInterceptHandlers.ConnectionListener());
         userHandlers.add(new MQTTInterceptHandlers.SubscribeListener());
@@ -567,6 +578,9 @@ public class Main {
      * waiting for the restart (in development, the front-end server is gone as soon as the stop is signalled).
      */
     private static void shutdown() {
+        if (DesktopSession.enabled()) {
+            System.out.println("OWLCMS-DESKTOP STOPPING");
+        }
         try {
             runShutdownStep("prepare for exit", Main::prepareForExit);
             runShutdownStep("stop the web server", EmbeddedJetty::stopForShutdown);
@@ -842,6 +856,10 @@ public class Main {
                 startupDurationMillis = Math.max(1L, (System.nanoTime() - startedNanos) / 1_000_000L);
             }
             reportStartedToWrapper();
+            if (DesktopSession.enabled()) {
+                System.out.println(DesktopSession.readySignal(mqttBroker != null));
+                return;
+            }
             // Start browser now that the database is ready
             String serverURL = String.format("http://localhost:%d/", serverPort);
 			BrowserUtils.startBrowserIfAppropriate(serverURL);

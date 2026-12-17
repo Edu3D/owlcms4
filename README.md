@@ -1,5 +1,23 @@
 # OWLCMS Edu3D para Windows
 
+## Escritorio · versión de prueba
+
+**[Descargar OWLCMS Escritorio para Windows x64](https://github.com/Edu3D/owlcms4/releases/download/edu3d-escritorio-2026.12.17-beta.1/OWLCMS-Edu3D-Escritorio-x64.zip)** · [SHA-256](https://github.com/Edu3D/owlcms4/releases/download/edu3d-escritorio-2026.12.17-beta.1/OWLCMS-Edu3D-Escritorio-x64.zip.sha256) · [Guía de instalación y botoneras](windows/desktop/LEEME.txt)
+
+Extrae el ZIP completo. Abre `OWLCMS.exe` para usar la aplicación directamente o ejecuta `Instalar.cmd` con la aplicación cerrada para crear el acceso directo. Se incluyen Java y el servidor local de competición con MQTT. Se necesitan .NET Framework 4.8 y [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/es-es/microsoft-edge/webview2/).
+
+En **Ensayo**, pulsa **Abrir las dos ventanas** para trabajar con el locutor y la pantalla de decisiones del atleta. El centro de competición permite abrir, recuperar y cerrar las demás ventanas. Puedes mover cada una por separado y usar F11 para proyectarla. Las ventanas nativas de Windows muestran las vistas de OWLCMS mediante WebView2 y comparten la misma central.
+
+**Competición** guarda su propia base en `%LOCALAPPDATA%\OWLCMS-Edu3D-Escritorio\datos`. Para traer una competición de otra instalación, exporta su JSON desde Preparación. Guarda una copia de la base de destino antes de importar. Prueba los dispositivos y el sonido en el equipo de competición.
+
+### Reconstruir y comprobar la edición de escritorio
+
+Con la distribución de producción de esta rama de CI en `owlcms/target/owlcms.zip`, ejecuta `windows\build.cmd desktop` desde la raíz en Windows x64 con JDK 25 y .NET Framework 4.8. El script usa el compilador de .NET Framework y comprueba el SHA-256 del [SDK de WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) antes de compilar. La primera ejecución necesita conexión para obtener el SDK. Valida las rutas, traducciones y configuración del launcher y genera el ZIP y su suma de verificación en `target`.
+
+Para comprobar manualmente el ciclo del servidor, ejecuta `windows\desktop\tests\CheckServer.ps1 -Destination "ruta\OWLCMS-Edu3D-Escritorio"` desde PowerShell. Crea un perfil de prueba en `target`, importa el ejemplo del paquete, prueba un segundo arranque y comprueba el cierre de los puertos. No inicia los lectores físicos.
+
+## Edición estable con navegador
+
 **[Descargar el paquete Windows x64 con Java incluido](https://github.com/Edu3D/owlcms4/releases/latest/download/OWLCMS-Edu3D-Windows-x64.zip)** · [Guía de instalación y ensayo](windows/LEEME.txt)
 
 Extrae el ZIP completo y abre `Instalar.cmd`. En el escritorio, **Ensayo** carga una competición de ejemplo en memoria. **Competicion** conserva los datos en el equipo. **Archivos** abre la carpeta con los enlaces del locutor y del atleta y el lector de botoneras.

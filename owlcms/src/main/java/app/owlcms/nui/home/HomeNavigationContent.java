@@ -14,6 +14,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.MessageFormat;
@@ -67,6 +68,7 @@ import com.vaadin.flow.server.VaadinService;
 import app.owlcms.apputils.DebugUtils;
 import app.owlcms.access.AccessUi;
 import app.owlcms.data.jpa.JPAService;
+import app.owlcms.desktop.DesktopSession;
 import app.owlcms.i18n.Translator;
 import app.owlcms.init.OwlcmsFactory;
 import app.owlcms.init.OwlcmsSession;
@@ -140,7 +142,7 @@ public class HomeNavigationContent extends BaseNavigationContent implements Navi
 			try {
 				Path parentDir = Paths.get("").toAbsolutePath().getParent();
 				Path filePath = parentDir.resolve(fileName);
-				return new String(java.nio.file.Files.readAllBytes(filePath));
+				return new String(Files.readAllBytes(filePath));
 			} catch (IOException e) {
 				return null;
 			}
@@ -222,6 +224,14 @@ public class HomeNavigationContent extends BaseNavigationContent implements Navi
 	private String remoteAddr;
 	private String motdFileName;
 	private String launcherVersion;
+
+	private <T extends Component> Button sectionButton(String label, Class<T> target) {
+		if (DesktopSession.enabled()) {
+			return openInNewTabNoParam(target, label);
+		}
+		return new Button(label, event -> UI.getCurrent().navigate(target));
+	}
+
 	/**
 	 * Instantiates a new main navigation content.
 	 */
@@ -230,16 +240,11 @@ public class HomeNavigationContent extends BaseNavigationContent implements Navi
 		VerticalLayout intro = buildIntro();
 		intro.setSpacing(false);
 
-		Button prepare = new Button(this.PREPARE_COMPETITION,
-		        buttonClickEvent -> UI.getCurrent().navigate(PreparationNavigationContent.class));
-		Button displays = new Button(this.START_DISPLAYS,
-		        buttonClickEvent -> UI.getCurrent().navigate(DisplayNavigationContent.class));
-		Button video = new Button(this.VIDEO_STREAMING,
-		        buttonClickEvent -> UI.getCurrent().navigate(VideoNavigationContent.class));
-		Button lifting = new Button(this.RUN_LIFTING_GROUP,
-		        buttonClickEvent -> UI.getCurrent().navigate(LiftingNavigationContent.class));
-		Button documents = new Button(this.RESULT_DOCUMENTS,
-		        buttonClickEvent -> UI.getCurrent().navigate(ResultsNavigationContent.class));
+		Button prepare = sectionButton(this.PREPARE_COMPETITION, PreparationNavigationContent.class);
+		Button displays = sectionButton(this.START_DISPLAYS, DisplayNavigationContent.class);
+		Button video = sectionButton(this.VIDEO_STREAMING, VideoNavigationContent.class);
+		Button lifting = sectionButton(this.RUN_LIFTING_GROUP, LiftingNavigationContent.class);
+		Button documents = sectionButton(this.RESULT_DOCUMENTS, ResultsNavigationContent.class);
 		prepare.setVisible(AccessUi.canOpen(getPrincipal(), PreparationNavigationContent.class, OwlcmsSession.getFop()));
 		displays.setVisible(AccessUi.canOpen(getPrincipal(), DisplayNavigationContent.class, OwlcmsSession.getFop()));
 		video.setVisible(AccessUi.canOpen(getPrincipal(), VideoNavigationContent.class, OwlcmsSession.getFop()));

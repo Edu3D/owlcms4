@@ -7,7 +7,10 @@ import static org.junit.Assert.assertTrue;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
+
+import app.owlcms.tests.TestStartup;
 
 public class ControlPanelChallengeTest {
 
@@ -16,6 +19,11 @@ public class ControlPanelChallengeTest {
 	private static final String LOOPBACK = "127.0.0.1";
 	private final AtomicLong now = new AtomicLong(1_000_000L);
 	private LoginThrottle throttle;
+
+	@BeforeClass
+	public static void startAuditForRefusedAttempts() {
+		TestStartup.init();
+	}
 
 	@Before
 	public void setUp() {

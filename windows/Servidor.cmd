@@ -2,9 +2,15 @@
 setlocal
 set "app=%~dp0"
 set "base=%LOCALAPPDATA%\OWLCMS-Edu3D"
+set "desktop="
+if /i "%~2"=="desktop" (
+  set "base=%LOCALAPPDATA%\OWLCMS-Edu3D-Escritorio"
+  set "desktop=-Dowlcms.desktop=true"
+)
 set "OWLCMS_LOCALONLY=true"
 set "OWLCMS_LOCALDIR=%app%local"
-set "OWLCMS_LOCALE=es"
+if not defined desktop set "OWLCMS_LOCALE=es"
+if not defined OWLCMS_LOCALE set "OWLCMS_LOCALE=es_ES"
 set "OWLCMS_ENABLEEMBEDDEDMQTT=true"
 set "OWLCMS_ENABLEEVENTFORWARDING=false"
 set "OWLCMS_MQTTSERVER="
@@ -44,5 +50,5 @@ echo OWLCMS Edu3D - %~1 - http://127.0.0.1:%OWLCMS_PORT%/ - MQTT %OWLCMS_MQTTPOR
 echo %data%
 powershell.exe -NoProfile -NonInteractive -Command "$used=[Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port; foreach($p in $env:OWLCMS_PORT,$env:OWLCMS_MQTTPORT,$env:OWLCMS_MQTTWSPORT){if($used -contains [int]$p){ Write-Error ('TCP '+$p+' - puerto ocupado'); exit 1 }}"
 if errorlevel 1 exit /b 1
-"%app%runtime\bin\java.exe" --enable-native-access=ALL-UNNAMED --add-opens=jdk.unsupported/sun.misc=ALL-UNNAMED --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED -XX:MaxRAMPercentage=60 -cp "%app%classes;%app%owlcms.jar" %launcher%
+"%app%runtime\bin\java.exe" %desktop% --enable-native-access=ALL-UNNAMED --add-opens=jdk.unsupported/sun.misc=ALL-UNNAMED --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED -XX:MaxRAMPercentage=60 -cp "%app%classes;%app%owlcms.jar" %launcher%
 exit /b %errorlevel%
